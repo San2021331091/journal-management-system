@@ -52,7 +52,7 @@ export default function Home() {
             </div>
             <p style={{ color: 'var(--muted)', fontSize: '.88rem', marginTop: 14 }}>
               Try the full system — use <b>Login</b> above and enter as Author, Reviewer or Editor
-              (one-click demo accounts, sample data{live === false ? '; API offline, showing bundled seed data' : live ? '; connected to NestJS API' : ''}).
+              (one-click demo accounts, sample data{live === false ? '' : live ? '; connected to NestJS API' : ''}).
             </p>
           </div>
           <div className="stats">

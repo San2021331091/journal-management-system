@@ -13,7 +13,7 @@ export default function AuthorDashboard() {
   const n = (s: string) => subs.filter(m => m.stage === s).length;
   return (
     <DashShell role="author" title="Author Dashboard"
-      subtitle={`Track your manuscripts through peer review.${live === false ? ' (API offline — bundled seed data)' : live ? ' Connected to NestJS API.' : ''}`}>
+      subtitle={`Track your manuscripts through peer review.${live === false ? ' (demo data)' : live ? ' Connected to NestJS API.' : ''}`}>
       <div className="kpi-row">
         <div className="kpi"><div className="num">{subs.length}</div><div className="lbl">My submissions</div></div>
         <div className="kpi gold"><div className="num">{n('Under Review')}</div><div className="lbl">Under review</div></div>

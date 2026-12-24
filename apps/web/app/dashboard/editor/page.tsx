@@ -46,7 +46,7 @@ export default function EditorDashboard() {
 
   return (
     <DashShell role="editor" title="Editorial Dashboard"
-      subtitle={`Screen submissions, assign reviewers, send decisions and publish issues.${live === false ? ' (API offline — bundled seed data)' : live ? ' Connected to NestJS API.' : ''}`}>
+      subtitle={`Screen submissions, assign reviewers, send decisions and publish issues.${live === false ? ' (demo data)' : live ? ' Connected to NestJS API.' : ''}`}>
       <div className="pipeline">
         <span>1 · Author submits</span><span className="arr">→</span>
         <span>2 · Editorial screening</span><span className="arr">→</span>

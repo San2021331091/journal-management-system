@@ -118,7 +118,7 @@ export default function ReviewerDashboard() {
 
   return (
     <DashShell role="reviewer" title="Reviewer Dashboard"
-      subtitle={`Double-blind peer review assignments.${live === false ? ' (API offline — bundled seed data)' : live ? ' Connected to NestJS API.' : ''}`}>
+      subtitle={`Double-blind peer review assignments.${live === false ? ' (demo data)' : live ? ' Connected to NestJS API.' : ''}`}>
       <div className="kpi-row">
         <div className="kpi gold"><div className="num">{invited.length}</div><div className="lbl">New invitations</div></div>
         <div className="kpi"><div className="num">{active.length}</div><div className="lbl">Reviews in progress</div></div>
