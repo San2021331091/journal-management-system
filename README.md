@@ -1,0 +1,133 @@
+# Journal Management System — Demo
+
+A full-stack academic journal management system demo (OJS-style workflow), built with
+**Next.js** (frontend) and **NestJS** (backend API). It covers the complete editorial
+workflow: manuscript submission → editorial screening → double-blind peer review →
+revision → acceptance → issue publication with DOI.
+
+> **Honest demo labelling:** all articles, people, ISSN/DOI values and metrics are
+> sample data. The UI is labelled DEMO. This is a working system demonstration,
+> not a claim of a past client journal.
+
+## Architecture
+
+```
+journal-system/
+├── apps/
+│   ├── api/                  # NestJS backend (TypeScript), port 4000
+│   │   └── src/
+│   │       ├── auth/         # demo login (author / reviewer / editor)
+│   │       ├── articles/     # published articles (search, filter, detail)
+│   │       ├── issues/       # volumes & issues (archives)
+│   │       ├── submissions/  # author submissions + create
+│   │       ├── reviews/      # reviewer assignments & review submission
+│   │       ├── editor/       # pipeline, assign reviewer, decision, publish
+│   │       └── common/       # in-memory seeded store (swap for PostgreSQL later)
+│   └── web/                  # Next.js frontend (App Router, TypeScript), port 3000
+│       ├── app/              # pages: home, article/[id], archives, login,
+│       │                     # submit (wizard), dashboard/{author,reviewer,editor}
+│       ├── components/       # Header, Footer, DashShell (sidebar + timeline)
+│       └── lib/              # api.ts (API client + seed fallback), seed.ts, auth.tsx
+├── screenshots/              # desktop + mobile screenshots of the running system
+└── package.json              # root scripts
+```
+
+**Data:** the API uses a seeded in-memory store (`apps/api/src/common/store.service.ts`),
+structured behind services so it can be replaced with PostgreSQL (Prisma/TypeORM)
+without changing controllers. The frontend fetches from the API and **falls back to
+bundled seed data** if the API is unreachable, so a frontend-only deploy still demos well.
+
+## How to Run
+
+```bash
+# 1) Install dependencies (both apps)
+npm run install:all
+
+# 2) Start the NestJS API  → http://localhost:4000
+npm run dev:api
+
+# 3) In another terminal, start the Next.js frontend → http://localhost:3000
+npm run dev:web
+```
+
+Production build:
+
+```bash
+npm run build        # builds API (tsc) and web (next build)
+npm run start:api    # node dist/main.js
+npm run start:web    # next start -p 3000
+```
+
+Frontend API URL is configurable: `NEXT_PUBLIC_API_URL` (default `http://localhost:4000`).
+API port: `PORT` (default `4000`). CORS is enabled for any origin (demo).
+
+## Demo Accounts (one-click login)
+
+| Role     | Email                  | What they can do |
+|----------|------------------------|------------------|
+| Author   | author@demo.journal    | Submit manuscripts (4-step wizard), track status timeline, read reviewer comments |
+| Reviewer | reviewer@demo.journal  | Accept/decline invitations, submit reviews (recommendation, ratings, comments) |
+| Editor   | editor@demo.journal    | Pipeline table, assign reviewers, send decisions, publish accepted articles to the issue |
+
+Login page: http://localhost:3000/login — pick a role, no password needed in the demo.
+Opening a dashboard URL directly also logs in that demo role.
+
+## Features
+
+**Public journal site**
+- Current issue with live search + category/year filters
+- Article page: authors with ORCID placeholders, received/accepted/published dates, DOI,
+  abstract, keywords, views/downloads/citations metrics
+- Citation export tabs (APA / MLA / BibTeX) with copy button
+- PDF galley preview styled like a journal PDF first page
+- Archives by volume/issue with issue article lists; similar articles
+- Call-for-papers banner, indexing badges (Crossref, Google Scholar, DOAJ — sample),
+  journal metrics, author guidelines, editorial board, ethics & policies, FAQ
+
+**Author dashboard**
+- Submission list with status timeline (Submitted → Screening → Under Review → Revision → Accepted → Published)
+- Reviewer comments shown when a decision is made
+- 4-step submission wizard: article details → authors & affiliations → file upload → review & submit,
+  with validation; new submissions appear instantly with a generated manuscript ID
+
+**Reviewer dashboard**
+- Invitations (accept/decline), in-progress and completed reviews
+- Review form: recommendation (Accept / Minor / Major / Reject), rating sliders,
+  comments to author, confidential comments to editor
+
+**Editor dashboard**
+- KPI cards + submissions-by-month bar chart
+- Manuscript pipeline table: stage dropdown, reviewer assignment, Accept/Revise/Reject decisions
+  (author timeline updates accordingly)
+- Issue builder: publish accepted manuscripts into the current issue (DOI assigned)
+
+## API Endpoints (NestJS, http://localhost:4000)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/auth/demo-login` | Body `{ role: "author" \| "reviewer" \| "editor" }` → demo user + token |
+| GET | `/articles?q=&cat=&year=` | Published articles with search/filter |
+| GET | `/articles/:id` | Article detail (increments view counter) |
+| GET | `/issues` | Volumes/issues with their articles |
+| GET | `/submissions` | Demo author's submissions |
+| POST | `/submissions` | Create submission (validated) |
+| GET | `/editor/submissions` | All manuscripts (editor pipeline) |
+| GET | `/editor/stats` | Editor KPIs + submissions by month |
+| PATCH | `/editor/submissions/:id/stage` | Move manuscript stage |
+| POST | `/editor/submissions/:id/assign-reviewer` | Assign reviewer (moves to Under Review) |
+| POST | `/editor/submissions/:id/decision` | `{ decision: "accept" \| "revise" \| "reject" }` |
+| POST | `/editor/submissions/:id/publish` | Publish accepted manuscript into current issue |
+| GET | `/reviewer/assignments` | Demo reviewer's invitations/assignments |
+| POST | `/reviewer/assignments/:id/respond` | `{ accept: true \| false }` |
+| POST | `/reviewer/assignments/:id/review` | Submit review (recommendation, comments, ratings) |
+
+## Next Steps to Production
+
+1. PostgreSQL + Prisma models mirroring `store.service.ts` types; migrations + seed script.
+2. Real auth: registration, bcrypt password hashing, JWT + role guards on editor/reviewer routes.
+3. File storage for manuscript PDFs (S3/Cloudinary) and PDF galley generation.
+4. Email notifications (submission received, reviewer invited, decision sent).
+5. Crossref DOI deposit, plagiarism-check API, ORCID OAuth.
+6. Deploy: web on Vercel, API on Render/Railway/a VPS; set `NEXT_PUBLIC_API_URL`.
+
+*Demo built by Santosh Saha — Next.js + NestJS.*
