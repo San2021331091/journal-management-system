@@ -85,12 +85,15 @@ npm run db:seed                      # load the same demo data (idempotent)
 npm run start:dev                    # API now reads/writes PostgreSQL
 ```
 
-**Option C — hosted PostgreSQL (production):** create a free database on
-[Supabase](https://supabase.com) or [Neon](https://neon.tech), put its connection
-string in `DATABASE_URL` (use the pooled URL + `?sslmode=require`), then run
-`npm run db:push && npm run db:seed` once. Deploy the API anywhere Node runs
-(Render/Railway/VPS) with `DATABASE_URL` set; the frontend only needs
-`NEXT_PUBLIC_API_URL` pointing at the API.
+**Option C — Vercel + Neon (production):** create a free database on
+[Neon](https://neon.tech), then deploy `apps/api` as its own Vercel project
+(root directory `apps/api`, framework preset NestJS). Set two environment
+variables in Vercel: `DATABASE_URL` = Neon pooled connection string (host
+contains `-pooler`) and `DIRECT_URL` = Neon direct connection string. The
+Vercel build (`apps/api/vercel.json`) runs `prisma generate`, `prisma db push`
+and the idempotent seed automatically, then builds the NestJS API as a Vercel
+Function. Finally set `NEXT_PUBLIC_API_URL` on the frontend Vercel project to
+the API project's production URL and redeploy the frontend.
 
 Useful scripts (in `apps/api`): `db:generate`, `db:push`, `db:migrate`,
 `db:seed`, `db:studio` (visual table browser).
@@ -163,6 +166,6 @@ Opening a dashboard URL directly also logs in that demo role.
 3. File storage for manuscript PDFs (S3/Cloudinary) and PDF galley generation.
 4. Email notifications (submission received, reviewer invited, decision sent).
 5. Crossref DOI deposit, plagiarism-check API, ORCID OAuth.
-6. Deploy: web on Vercel, API on Render/Railway/a VPS; set `NEXT_PUBLIC_API_URL`.
+6. Deploy: web and API both on Vercel (separate projects), database on Neon; set `NEXT_PUBLIC_API_URL` on the web project.
 
 *Demo built by Santosh Saha — Next.js + NestJS.*
