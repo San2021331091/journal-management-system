@@ -99,22 +99,22 @@ export default function SubmitWizard() {
         {step === 0 && (
           <>
             <F id="title" label="Manuscript Title *" err="Please enter the manuscript title (at least 10 characters).">
-              <input value={form.title} onChange={e => set('title', e.target.value)}
+              <input id="title" aria-label="Manuscript title" value={form.title} onChange={e => set('title', e.target.value)}
                 placeholder="e.g. A Lightweight Model for Crop Disease Detection" />
             </F>
             <F id="cat" label="Subject Category *" err="Please select a subject category.">
-              <select value={form.cat} onChange={e => set('cat', e.target.value)}>
+              <select id="cat" aria-label="Subject category" value={form.cat} onChange={e => set('cat', e.target.value)}>
                 <option value="">— Select a category —</option>
                 {CATEGORIES.map(c => <option key={c}>{c}</option>)}
               </select>
             </F>
             <F id="abstract" label="Abstract *" err="Abstract is too short — please write at least 50 characters."
               hint={`${form.abstract.length} characters · minimum 50 · recommended 150–250 words`}>
-              <textarea rows={6} value={form.abstract} onChange={e => set('abstract', e.target.value)}
+              <textarea id="abstract" aria-label="Abstract" rows={6} value={form.abstract} onChange={e => set('abstract', e.target.value)}
                 placeholder="Summarise the problem, method, key results and conclusion…" />
             </F>
             <F id="keywords" label="Keywords" hint="Separate with commas (3–6 keywords).">
-              <input value={form.keywords} onChange={e => set('keywords', e.target.value)}
+              <input id="keywords" aria-label="Keywords" value={form.keywords} onChange={e => set('keywords', e.target.value)}
                 placeholder="e.g. Deep Learning, Crop Disease, Mobile AI" />
             </F>
           </>
@@ -124,16 +124,16 @@ export default function SubmitWizard() {
           <>
             <F id="authors" label="Author Name(s) *" err="Please enter at least one author name."
               hint="In publication order, separated by commas.">
-              <input value={form.authors} onChange={e => set('authors', e.target.value)} />
+              <input id="authors" aria-label="Author names" value={form.authors} onChange={e => set('authors', e.target.value)} />
             </F>
             <F id="affiliation" label="Affiliation(s) *" err="Please enter the affiliation.">
-              <input value={form.affiliation} onChange={e => set('affiliation', e.target.value)} />
+              <input id="affiliation" aria-label="Affiliations" value={form.affiliation} onChange={e => set('affiliation', e.target.value)} />
             </F>
             <F id="email" label="Corresponding Author Email *" err="Please enter a valid email address.">
-              <input type="email" value={form.email} onChange={e => set('email', e.target.value)} />
+              <input id="email" aria-label="Corresponding author email" type="email" value={form.email} onChange={e => set('email', e.target.value)} />
             </F>
             <F id="orcid" label="ORCID iD (optional)" hint="e.g. 0000-0002-1825-0097">
-              <input value={form.orcid} onChange={e => set('orcid', e.target.value)} placeholder="0000-0000-0000-0000" />
+              <input id="orcid" aria-label="ORCID iD" value={form.orcid} onChange={e => set('orcid', e.target.value)} placeholder="0000-0000-0000-0000" />
             </F>
           </>
         )}
@@ -142,11 +142,11 @@ export default function SubmitWizard() {
           <>
             <F id="file" label="Manuscript File (PDF / DOCX) *" err="Please attach your manuscript file."
               hint={form.fileName ? `Selected: ${form.fileName} — demo only, nothing is uploaded.` : 'Maximum size 20 MB. Remove author names for double-blind review.'}>
-              <input type="file" accept=".pdf,.doc,.docx"
+              <input id="file" aria-label="Manuscript file" type="file" accept=".pdf,.doc,.docx"
                 onChange={e => set('fileName', e.target.files?.[0]?.name || '')} />
             </F>
             <F id="cover" label="Cover Letter to the Editor (optional)">
-              <textarea rows={4} value={form.coverLetter} onChange={e => set('coverLetter', e.target.value)}
+              <textarea id="cover" aria-label="Cover letter" rows={4} value={form.coverLetter} onChange={e => set('coverLetter', e.target.value)}
                 placeholder="Dear Editor, we submit our manuscript for consideration…" />
             </F>
             <div className="note">Supplementary files (data, code, figures) can be attached in the live system.
@@ -161,11 +161,11 @@ export default function SubmitWizard() {
               <p><b>Category:</b> {form.cat || '—'} &nbsp;·&nbsp; <b>Authors:</b> {form.authors}</p>
               <p><b>Affiliation:</b> {form.affiliation} &nbsp;·&nbsp; <b>Email:</b> {form.email}</p>
               <p><b>File:</b> {form.fileName || '—'} &nbsp;·&nbsp; <b>Keywords:</b> {form.keywords || '—'}</p>
-              <p style={{ marginTop: 10, color: '#33454f' }}><b>Abstract:</b> {form.abstract}</p>
+              <p style={{ marginTop: 10, color: 'var(--body-soft)' }}><b>Abstract:</b> {form.abstract}</p>
             </div>
             <div className={'field' + (errors.agree ? ' invalid' : '')}>
               <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontWeight: 600 }}>
-                <input type="checkbox" style={{ width: 'auto', marginTop: 4 }} checked={form.agree}
+                <input aria-label="Originality declaration" type="checkbox" style={{ width: 'auto', marginTop: 4 }} checked={form.agree}
                   onChange={e => set('agree', e.target.checked)} />
                 <span>This manuscript is original, unpublished, and not under review elsewhere.
                 All authors approve this submission, and any AI assistance has been disclosed. *</span>

@@ -18,7 +18,7 @@ export default function ArticlePage() {
   const id = Number(params.id);
   const [a, setA] = useState<any>(null);
   const [similar, setSimilar] = useState<any[]>([]);
-  const [tab, setTab] = useState<'apa' | 'mla' | 'bibtex'>('apa');
+  const [tab, setTab] = useState<'apa' | 'mla' | 'bibtex' | 'ris'>('apa');
   const [pdfOpen, setPdfOpen] = useState(false);
 
   useEffect(() => {
@@ -26,23 +26,24 @@ export default function ArticlePage() {
     getArticles().then(r => setSimilar(r.data.filter((x: any) => x.id !== id).slice(0, 3)));
   }, [id]);
 
-  if (!a) return <main className="wrap page-wrap"><p>Loading article…</p></main>;
+  if (!a) return <main className="wrap container page-wrap"><p>Loading article…</p></main>;
 
   const citations: Record<string, string> = {
     apa: `${a.authors} (${a.year}). ${a.title}. Journal of Science & Technology, ${a.vol}(${a.issue}), ${a.pages}. https://doi.org/${a.doi}`,
     mla: `${a.authors}. "${a.title}." Journal of Science & Technology, vol. ${a.vol}, no. ${a.issue}, ${a.year}, pp. ${a.pages}.`,
+    ris: `TY  - JOUR\nAU  - ${a.authors.split(', ').join('\nAU  - ')}\nTI  - ${a.title}\nJO  - Journal of Science & Technology\nVL  - ${a.vol}\nIS  - ${a.issue}\nPY  - ${a.year}\nDO  - ${a.doi}\nER  -`,
     bibtex: `@article{jst${a.year}_${a.id},\n  title   = {${a.title}},\n  author  = {${a.authors.replace(/, /g, ' and ')}},\n  journal = {Journal of Science \\& Technology},\n  volume  = {${a.vol}},\n  number  = {${a.issue}},\n  pages   = {${a.pages.replace('–', '--')}},\n  year    = {${a.year}},\n  doi     = {${a.doi}}\n}`,
   };
   const authorList = a.authors.split(', ');
 
   return (
-    <main className="wrap article-wrap">
+    <main className="wrap container article-wrap">
       <div className="crumb">
         <Link href="/">Home</Link> › <Link href="/archives">Archives</Link> ›
         Vol. {a.vol}, Issue {a.issue} ({a.year}) › Article
       </div>
       <div className="article-head">
-        <span className="cat">{a.cat}</span>
+        <div className="badge-row"><span className="type-badge">{a.type || 'Research Article'}</span><span className="cat">{a.cat}</span><span className="cat">Open Access</span></div>
         <h2>{a.title}</h2>
         <div className="art-authors">
           {authorList.map((name: string, i: number) => (
@@ -59,41 +60,50 @@ export default function ArticlePage() {
           <span><b>DOI</b><span className="doi">{a.doi}</span></span>
           <span><b>Licence</b>CC BY 4.0</span>
         </div>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-teal" onClick={() => setPdfOpen(true)}>📄 View PDF Galley</button>
-          <button type="button" className="btn btn-outline" onClick={() => toast('Demo: the PDF file would download here.')}>⬇ Download PDF</button>
+        <div className="tools-row" role="group" aria-label="Article tools">
+          <span className="tools-lbl">Article Tools</span>
+          <button type="button" className="btn btn-teal btn-sm" onClick={() => setPdfOpen(true)}>📄 View PDF</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => toast('Demo: the PDF file would download here.')}>⬇ Download PDF</button>
+          <a className="btn btn-outline btn-sm" href="#how-to-cite">❝ Cite</a>
+          <button type="button" className="btn btn-outline btn-sm" onClick={async () => {
+            try { await navigator.clipboard.writeText(window.location.href); toast('Article link copied ✓'); }
+            catch { toast('Copy not available in this browser.', false); }
+          }}>🔗 Share</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => window.print()}>🖨 Print</button>
         </div>
+        <div className="history-note"><b>Peer-review history:</b> received {a.received}, accepted {a.accepted},
+        published {a.published} after double-blind review by at least two independent reviewers (sample dates).</div>
         <div className="metrics">
           <div className="metric"><div className="num">{a.views.toLocaleString()}</div><div className="lbl">Article Views</div></div>
           <div className="metric"><div className="num">{a.downloads.toLocaleString()}</div><div className="lbl">PDF Downloads</div></div>
           <div className="metric"><div className="num">{a.citations}</div><div className="lbl">Citations</div></div>
           <div className="metric"><div className="num">{a.year}</div><div className="lbl">Published</div></div>
         </div>
-        <h3 className="serif" style={{ color: 'var(--navy)', margin: '10px 0 8px' }}>Abstract</h3>
-        <p style={{ color: '#33454f', textAlign: 'justify' }}>{a.abs}</p>
-        <h3 className="serif" style={{ color: 'var(--navy)', margin: '22px 0 10px' }}>Keywords</h3>
+        <h3 className="serif article-h-first">Abstract</h3>
+        <p className="abstract-text">{a.abs}</p>
+        <h3 className="serif article-h">Keywords</h3>
         <div className="kw">{a.kw.map((k: string) => <span key={k}>{k}</span>)}</div>
 
-        <h3 className="serif" style={{ color: 'var(--navy)', margin: '28px 0 12px' }}>How to Cite</h3>
+        <h3 className="serif article-h" id="how-to-cite">How to Cite</h3>
         <div className="tabs">
-          {(['apa', 'mla', 'bibtex'] as const).map(t => (
-            <button key={t} type="button" className={'tab' + (tab === t ? ' active' : '')} onClick={() => setTab(t)}>
-              {t === 'bibtex' ? 'BibTeX' : t.toUpperCase()}
+          {(['apa', 'mla', 'bibtex', 'ris'] as const).map(t => (
+            <button key={t} type="button" className={'tab' + (tab === t ? ' active' : '')} aria-pressed={tab === t} onClick={() => setTab(t)}>
+              {t === 'bibtex' ? 'BibTeX' : t === 'ris' ? 'RIS (EndNote)' : t.toUpperCase()}
             </button>
           ))}
         </div>
-        <div className={'cite-box' + (tab === 'bibtex' ? ' mono' : '')}>{citations[tab]}</div>
-        <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: 12 }}
+        <div className={'cite-box' + (tab === 'bibtex' || tab === 'ris' ? ' mono' : '')}>{citations[tab]}</div>
+        <button type="button" className="btn btn-outline btn-sm mt-18"
           onClick={async () => {
             try { await navigator.clipboard.writeText(citations[tab]); toast('Citation copied ✓'); }
             catch { toast('Copy not available — select the citation text manually.', false); }
           }}>Copy Citation</button>
 
-        <h3 className="serif" style={{ color: 'var(--navy)', margin: '30px 0 12px' }}>References</h3>
+        <h3 className="serif article-h">References</h3>
         <ol className="refs">{REFERENCES.map(r => <li key={r}>{r}</li>)}</ol>
       </div>
 
-      <h3 className="serif" style={{ color: 'var(--navy)', fontSize: '1.4rem', margin: '36px 0 18px' }}>Similar Articles</h3>
+      <h3 className="serif similar-h">Similar Articles</h3>
       <div className="similar">
         {similar.map(s => (
           <article key={s.id} className="card" onClick={() => router.push(`/article/${s.id}`)}>
@@ -107,7 +117,7 @@ export default function ArticlePage() {
 
       {pdfOpen && (
         <div className="modal-back show" role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget) setPdfOpen(false); }}>
-          <div className="modal wide" style={{ background: '#e9e4d6' }}>
+          <div className="modal wide modal-pdf">
             <button className="close" aria-label="Close" onClick={() => setPdfOpen(false)}>✕</button>
             <div className="pdf-page">
               <div className="pdf-journal">
@@ -135,7 +145,7 @@ export default function ArticlePage() {
                 future research, funding acknowledgements and data-availability statements.</p>
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 18, justifyContent: 'center' }}>
+            <div className="pdf-actions">
               <button type="button" className="btn btn-teal btn-sm" onClick={() => toast('Demo: the PDF file would download here.')}>⬇ Download PDF (Demo)</button>
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setPdfOpen(false)}>Close Preview</button>
             </div>

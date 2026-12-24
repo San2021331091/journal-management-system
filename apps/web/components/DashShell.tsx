@@ -23,7 +23,7 @@ export default function DashShell({ role, title, subtitle, children }: {
 
   const [ini, av] = INI[role] || ['U', 'av1'];
   return (
-    <main className="wrap dash-wrap">
+    <main className="wrap container dash-wrap">
       <div className="dash-grid">
         <aside className="side">
           <div className="who">
@@ -36,7 +36,7 @@ export default function DashShell({ role, title, subtitle, children }: {
             ))}
             <a href="#" onClick={e => { e.preventDefault(); logout(); router.push('/'); }}>🚪 Logout</a>
           </nav>
-          <p style={{ color: '#a9c2cf', fontSize: '.8rem', marginTop: 16 }}>
+          <p style={{ color: 'var(--foot-ink)', fontSize: '.8rem', marginTop: 16 }}>
             Demo account · sample data<br />{user?.affiliation}
           </p>
         </aside>
@@ -56,7 +56,7 @@ export function Timeline({ stage }: { stage: string }) {
   const steps = ['Submitted', 'Screening', 'Under Review', 'Revision', 'Accepted', 'Published'];
   const idx = stage === 'Revision Required' ? 3 : steps.indexOf(stage);
   if (stage === 'Rejected') {
-    return <div className="note" style={{ borderLeftColor: '#b3261e', background: '#fdecea' }}>
+    return <div className="note" style={{ borderLeftColor: 'var(--danger)', background: '#fdecea' }}>
       <b>Decision: Rejected.</b> The editor&apos;s decision letter and reviewer comments are shown below.</div>;
   }
   return (

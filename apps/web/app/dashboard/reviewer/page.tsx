@@ -82,7 +82,7 @@ export default function ReviewerDashboard() {
           <div className="radio-row">
             {RECS.map(([r, d]) => (
               <label key={r} className="radio-card">
-                <input type="radio" name={`rec-${m.id}`} checked={rec === r} onChange={() => setRec(r)} style={{ marginTop: 4 }} />
+                <input aria-label="Review recommendation" type="radio" name={`rec-${m.id}`} checked={rec === r} onChange={() => setRec(r)} style={{ marginTop: 4 }} />
                 <span><b>{r}</b><span>{d}</span></span>
               </label>
             ))}
@@ -91,7 +91,7 @@ export default function ReviewerDashboard() {
           {([['originality', 'Originality'], ['methodology', 'Methodology'], ['clarity', 'Clarity of Writing']] as const).map(([k, label]) => (
             <div key={k} className="slider-row">
               <label>{label}</label>
-              <input type="range" min={1} max={5} value={ratings[k]}
+              <input aria-label={label} type="range" min={1} max={5} value={ratings[k]}
                 onChange={e => setRatings(r => ({ ...r, [k]: Number(e.target.value) }))} />
               <output>{ratings[k]}/5</output>
             </div>

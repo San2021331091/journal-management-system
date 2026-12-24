@@ -17,7 +17,7 @@ export default function Login() {
     router.push(`/dashboard/${role}`);
   };
   return (
-    <main className="login-wrap">
+    <main className="login-wrap container">
       <div className="panel" style={{ padding: 36 }}>
         <span className="demo-badge">DEMO</span>
         <h2 className="serif" style={{ color: 'var(--navy)', fontSize: '1.8rem', margin: '10px 0 6px' }}>

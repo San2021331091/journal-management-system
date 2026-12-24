@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <AuthProvider>
           <Header />
-          {children}
+          <div id="main-content">{children}</div>
           <Footer />
         </AuthProvider>
       </body>

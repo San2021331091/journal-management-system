@@ -38,7 +38,7 @@ export default function AuthorDashboard() {
             <div className="review-summary" style={{ marginTop: 14, marginBottom: 0 }}>
               <b style={{ color: 'var(--navy)' }}>Reviewer comments</b>
               {m.reviews.map((r: any, i: number) => (
-                <p key={i} style={{ marginTop: 8, color: '#33454f' }}>
+                <p key={i} style={{ marginTop: 8, color: 'var(--body-soft)' }}>
                   <span className="pill p-review" style={{ marginRight: 8 }}>{r.recommendation}</span>
                   “{r.comments}” <span style={{ color: 'var(--muted)' }}>— {r.reviewer}</span>
                 </p>

@@ -32,6 +32,19 @@ export default function Home() {
     (!q || (a.title + ' ' + a.authors + ' ' + a.kw.join(' ') + ' ' + a.abs).toLowerCase().includes(q.toLowerCase()))
   ), [articles, q, cat, year]);
 
+  const mostRead = useMemo(() => [...articles].sort((x, y) => y.views - x.views).slice(0, 5), [articles]);
+  const mostCited = useMemo(() => [...articles].sort((x, y) => y.citations - x.citations).slice(0, 5), [articles]);
+  const subjectCounts = useMemo(() => CATEGORIES.map(c => ({
+    name: c, count: articles.filter(a => a.cat === c).length,
+  })), [articles]);
+  const tocGroups = useMemo(() => CATEGORIES
+    .map(c => ({ name: c, items: filtered.filter(a => a.cat === c) }))
+    .filter(g => g.items.length), [filtered]);
+  const pickSubject = (c: string) => {
+    setCat(c); setYear('');
+    document.getElementById('current-issue')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const goSubmit = async () => {
     if (user?.role === 'author') router.push('/submit');
     else { await login('author'); router.push('/submit'); }
@@ -46,20 +59,28 @@ export default function Home() {
             <p className="lead">The Journal of Science &amp; Technology welcomes original research articles, reviews and
             short communications from authors worldwide. Every submission goes through a fair double-blind peer
             review, and accepted articles are published open access with a permanent DOI.</p>
-            <div className="hero-btns">
+            <form className="hero-search" role="search" onSubmit={e => {
+              e.preventDefault();
+              document.getElementById('current-issue')?.scrollIntoView({ behavior: 'smooth' });
+            }}>
+              <label className="search">🔍 <input type="search" aria-label="Search the journal" placeholder="Search title, author, keyword or DOI…"
+                value={q} onChange={e => setQ(e.target.value)} /></label>
+              <button type="submit" className="btn btn-teal">Search</button>
+            </form>
+            <div className="hero-btns mt-18">
               <button type="button" className="btn btn-gold" onClick={goSubmit}>Submit Manuscript</button>
               <a className="btn btn-outline" href="#current-issue">Browse Current Issue</a>
             </div>
-            <p style={{ color: 'var(--muted)', fontSize: '.88rem', marginTop: 14 }}>
+            <p className="hero-note">
               Try the full system — use <b>Login</b> above and enter as Author, Reviewer or Editor
               (one-click demo accounts, sample data{live === false ? '' : live ? '; connected to NestJS API' : ''}).
             </p>
           </div>
           <div className="stats">
-            <div className="stat gold"><div className="num">12</div><div className="lbl">Volumes published</div></div>
-            <div className="stat teal"><div className="num">480+</div><div className="lbl">Articles published</div></div>
-            <div className="stat teal"><div className="num">28%</div><div className="lbl">Acceptance rate</div></div>
-            <div className="stat gold"><div className="num">6–8 wks</div><div className="lbl">Avg. first decision</div></div>
+            <div className="stat gold"><div className="num tabular-nums">12</div><div className="lbl">Volumes published</div></div>
+            <div className="stat teal"><div className="num tabular-nums">480+</div><div className="lbl">Articles published</div></div>
+            <div className="stat teal"><div className="num tabular-nums">28%</div><div className="lbl">Acceptance rate</div></div>
+            <div className="stat gold"><div className="num tabular-nums">6–8 wks</div><div className="lbl">Avg. first decision</div></div>
           </div>
         </div>
         <div className="cfp">
@@ -81,39 +102,85 @@ export default function Home() {
           <div className="rule"></div>
         </div>
         <div className="toolbar">
-          <label className="search">🔍 <input type="search" placeholder="Search articles, authors, keywords…"
-            value={q} onChange={e => setQ(e.target.value)} aria-label="Search articles" /></label>
-          <select className="year-sel" value={year} onChange={e => setYear(e.target.value)} aria-label="Filter by year">
+          <label className="search">🔍 <input type="search" aria-label="Search articles" placeholder="Search articles, authors, keywords…"
+            value={q} onChange={e => setQ(e.target.value)} /></label>
+          <select className="year-sel" aria-label="Filter by year" value={year} onChange={e => setYear(e.target.value)}>
             <option value="">All years</option><option value="2026">2026</option>
             <option value="2025">2025</option><option value="2024">2024</option>
           </select>
         </div>
-        <div className="chips" style={{ marginBottom: 16 }}>
+        <div className="chips mb-16" role="group" aria-label="Filter by subject area">
           {['All', ...CATEGORIES].map(c => (
-            <button key={c} type="button" className={'chip' + (cat === c ? ' active' : '')} onClick={() => setCat(c)}>{c}</button>
+            <button key={c} type="button" className={'chip' + (cat === c ? ' active' : '')} aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>
           ))}
         </div>
         <div className="result-count">
           {filtered.length ? `Showing ${filtered.length} article${filtered.length > 1 ? 's' : ''}${year ? ` from ${year}` : ''}` : ''}
         </div>
-        <div className="grid">
-          {filtered.length ? filtered.map(a => (
-            <article key={a.id} className="card" onClick={() => router.push(`/article/${a.id}`)}>
-              <span className="cat">{a.cat}</span>
-              <h3>{a.title}</h3>
-              <div className="authors">{a.authors}</div>
-              <p className="abs">{a.abs}</p>
-              <div className="kw">{a.kw.map((k: string) => <span key={k}>{k}</span>)}</div>
-              <div className="meta">
-                <span className="doi">DOI: {a.doi}</span><span>Vol. {a.vol}({a.issue}) · pp. {a.pages}</span>
-                <span className="btn btn-teal btn-sm">Read Article</span>
-              </div>
-            </article>
-          )) : <div className="empty"><b>No articles found.</b><br />Try a different search term, category or year.</div>}
+        {filtered.length ? tocGroups.map(g => (
+          <div key={g.name} className="toc-section">
+            <div className="toc-head"><h3>{g.name}</h3>
+              <span>{g.items.length} article{g.items.length > 1 ? 's' : ''} in this section</span></div>
+            <div className="grid">
+              {g.items.map(a => (
+                <article key={a.id} className="card" onClick={() => router.push(`/article/${a.id}`)}>
+                  <div className="badge-row">
+                    <span className="type-badge">{a.type || 'Research Article'}</span>
+                    <span className="cat">{a.cat}</span>
+                  </div>
+                  <h3>{a.title}</h3>
+                  <div className="authors">{a.authors}</div>
+                  <p className="abs">{a.abs}</p>
+                  <div className="kw">{a.kw.map((k: string) => <span key={k}>{k}</span>)}</div>
+                  <div className="card-metrics" aria-label="Article metrics">
+                    <span>👁 {a.views.toLocaleString()} views</span>
+                    <span>⬇ {a.downloads.toLocaleString()} downloads</span>
+                    <span>❝ {a.citations} citations</span>
+                  </div>
+                  <div className="meta">
+                    <span className="doi">DOI: {a.doi}</span><span>Vol. {a.vol}({a.issue}) · pp. {a.pages}</span>
+                    <span className="btn btn-teal btn-sm">Read Article</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )) : <div className="empty"><b>No articles found.</b><br />Try a different search term, category or year.</div>}
+      </div></section>
+
+      <section id="subjects"><div className="wrap">
+        <div className="sec-head">
+          <div className="kicker">Browse</div>
+          <h2>Browse by Subject Area</h2>
+          <p>Explore the journal by discipline. Selecting a subject filters the article list above.</p>
+          <div className="rule"></div>
+        </div>
+        <div className="subject-grid">
+          {subjectCounts.map(s => (
+            <button key={s.name} type="button" className="subject-card" onClick={() => pickSubject(s.name)}>
+              <b>{s.name}</b><span>{s.count} sample article{s.count === 1 ? '' : 's'} · View section →</span>
+            </button>
+          ))}
+        </div>
+        <div className="most-grid mt-26">
+          {[['Most Read Articles', mostRead, 'views'], ['Most Cited Articles', mostCited, 'citations']].map(([title, list, key]: any) => (
+            <div key={title} className="most-list">
+              <h3 className="serif">{title}</h3>
+              {list.map((a: any, i: number) => (
+                <div key={a.id} className="most-item">
+                  <div className="rank">{i + 1}</div>
+                  <div>
+                    <Link href={`/article/${a.id}`}>{a.title}</Link>
+                    <div className="m-meta">{a.authors} · {a.year} · {a[key].toLocaleString()} {key}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </div></section>
 
-      <section id="indexing" style={{ background: '#fff', borderBlock: '1px solid var(--line)' }}><div className="wrap">
+      <section id="indexing" className="section-band"><div className="wrap">
         <div className="sec-head">
           <div className="kicker">Visibility</div>
           <h2>Indexing &amp; Abstracting</h2>
@@ -127,11 +194,11 @@ export default function Home() {
             <div key={n} className="index-badge"><div className="b-name">{n}</div><div className="b-sub">{s}</div></div>
           ))}
         </div>
-        <div className="stats" style={{ gridTemplateColumns: 'repeat(4,1fr)', marginTop: 22 }}>
-          <div className="stat gold"><div className="num">3.42</div><div className="lbl">CiteScore (sample)</div></div>
-          <div className="stat teal"><div className="num">1,284</div><div className="lbl">Citations in 2026</div></div>
-          <div className="stat teal"><div className="num">92k</div><div className="lbl">Article downloads / year</div></div>
-          <div className="stat gold"><div className="num">38</div><div className="lbl">Countries of authors</div></div>
+        <div className="stats stats-4">
+          <div className="stat gold"><div className="num tabular-nums">3.42</div><div className="lbl">CiteScore (sample)</div></div>
+          <div className="stat teal"><div className="num tabular-nums">1,284</div><div className="lbl">Citations in 2026</div></div>
+          <div className="stat teal"><div className="num tabular-nums">92k</div><div className="lbl">Article downloads / year</div></div>
+          <div className="stat gold"><div className="num tabular-nums">38</div><div className="lbl">Countries of authors</div></div>
         </div>
       </div></section>
 
@@ -157,7 +224,7 @@ export default function Home() {
             published open access under a CC BY 4.0 licence with a permanent Crossref DOI.</div>
           </div>
           <div className="panel">
-            <h3 className="serif" style={{ color: 'var(--navy)', fontSize: '1.25rem', marginBottom: 14 }}>How submission works</h3>
+            <h3 className="serif panel-title">How submission works</h3>
             <ol className="guide">
               <li><b>Create account / login</b> as an author.</li>
               <li><b>Complete the 4-step wizard:</b> article details, authors &amp; affiliations, file upload, review &amp; submit.</li>
@@ -165,12 +232,12 @@ export default function Home() {
               <li><b>Respond to reviewers</b> and upload the revised version from your dashboard.</li>
               <li><b>Publication:</b> accepted articles appear in an issue with DOI and PDF galley.</li>
             </ol>
-            <button type="button" className="btn btn-gold" style={{ marginTop: 18 }} onClick={goSubmit}>Open Submission Wizard</button>
+            <button type="button" className="btn btn-gold mt-18" onClick={goSubmit}>Open Submission Wizard</button>
           </div>
         </div>
       </div></section>
 
-      <section id="board" style={{ background: '#fff', borderBlock: '1px solid var(--line)' }}><div className="wrap">
+      <section id="board" className="section-band"><div className="wrap">
         <div className="sec-head">
           <div className="kicker">Editorial Board</div>
           <h2>Meet Our Editors</h2>
@@ -209,8 +276,8 @@ export default function Home() {
         </div>
       </div></section>
 
-      <section id="faq" style={{ background: '#fff', borderTop: '1px solid var(--line)' }}>
-        <div className="wrap" style={{ maxWidth: 860 }}>
+      <section id="faq" className="section-band">
+        <div className="wrap faq-wrap">
           <div className="sec-head">
             <div className="kicker">Questions</div>
             <h2>Frequently Asked Questions</h2>
@@ -218,13 +285,13 @@ export default function Home() {
           </div>
           {FAQS.map(([q, a], i) => (
             <div key={q} className={'faq-item' + (openFaq === i ? ' open' : '')}>
-              <button type="button" onClick={() => setOpenFaq(openFaq === i ? -1 : i)}>
+              <button type="button" aria-expanded={openFaq === i} onClick={() => setOpenFaq(openFaq === i ? -1 : i)}>
                 <span>{q}</span><span>{openFaq === i ? '−' : '+'}</span>
               </button>
               <div className="faq-body">{a}</div>
             </div>
           ))}
-          <p style={{ textAlign: 'center', marginTop: 26 }}>
+          <p className="center mt-26">
             <Link href="/archives" className="btn btn-outline">Browse Archives →</Link>
           </p>
         </div>

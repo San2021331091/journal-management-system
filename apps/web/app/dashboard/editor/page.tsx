@@ -53,7 +53,7 @@ export default function EditorDashboard() {
         <span>3 · Peer review</span><span className="arr">→</span>
         <span>4 · Revision</span><span className="arr">→</span>
         <span>5 · Acceptance</span><span className="arr">→</span>
-        <span style={{ background: 'var(--gold)', color: '#231a00', borderColor: 'var(--gold)' }}>6 · Published in issue (DOI + PDF)</span>
+        <span style={{ background: 'var(--gold)', color: 'var(--gold-ink)', borderColor: 'var(--gold)' }}>6 · Published in issue (DOI + PDF)</span>
       </div>
 
       <div className="kpi-row">
@@ -95,15 +95,15 @@ export default function EditorDashboard() {
                 <td>{m.cat}</td>
                 <td>{m.date}</td>
                 <td>
-                  <select value={m.reviewer || ''} onChange={e => assign(m, e.target.value)} aria-label="Assign reviewer">
+                  <select aria-label="Assign reviewer" value={m.reviewer || ''} onChange={e => assign(m, e.target.value)}>
                     <option value="">— Assign reviewer —</option>
                     {REVIEWERS.map(r => <option key={r} value={r}>{r}</option>)}
                   </select>
                 </td>
                 <td><span className={`pill ${pillClass(m.stage)}`}>{m.stage}</span></td>
                 <td>
-                  <select value={STAGES.includes(m.stage) ? m.stage : 'Submitted'}
-                    onChange={e => changeStage(m, e.target.value)} aria-label="Change stage">
+                  <select aria-label="Change stage" value={STAGES.includes(m.stage) ? m.stage : 'Submitted'}
+                    onChange={e => changeStage(m, e.target.value)}>
                     {STAGES.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </td>
@@ -126,7 +126,7 @@ export default function EditorDashboard() {
           Accepted manuscripts ready to publish. Publishing assigns a DOI and adds the article to the current issue.
         </p>
         {accepted.length ? accepted.map(m => (
-          <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'center', padding: '13px 0', borderTop: '1px solid #efece1', flexWrap: 'wrap' }}>
+          <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'center', padding: '13px 0', borderTop: '1px solid var(--line-softer)', flexWrap: 'wrap' }}>
             <div><b style={{ color: 'var(--navy)' }}>{m.title}</b>
               <div style={{ color: 'var(--muted)', fontSize: '.86rem' }}>{m.id} · {m.authors} · {m.cat}</div></div>
             <button type="button" className="btn btn-gold btn-sm" onClick={() => publish(m)}>

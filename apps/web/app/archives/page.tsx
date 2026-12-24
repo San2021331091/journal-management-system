@@ -20,7 +20,7 @@ export default function Archives() {
   const vols = [...new Map(issues.map(i => [i.vol, i.year])).entries()];
 
   return (
-    <main className="wrap page-wrap">
+    <main className="wrap container page-wrap">
       <div className="crumb"><Link href="/">Home</Link> › Archives</div>
       <div className="sec-head">
         <div className="kicker">Archives</div>
