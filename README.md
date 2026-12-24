@@ -32,10 +32,13 @@ journal-system/
 └── package.json              # root scripts
 ```
 
-**Data:** the API uses a seeded in-memory store (`apps/api/src/common/store.service.ts`),
-structured behind services so it can be replaced with PostgreSQL (Prisma/TypeORM)
-without changing controllers. The frontend fetches from the API and **falls back to
+**Data:** the API store (`apps/api/src/common/store.service.ts`) runs in two modes
+behind one interface — **PostgreSQL via Prisma** when `DATABASE_URL` is set, or a
+seeded **in-memory store** (zero setup, resets on restart) when it is not. Both modes
+return identical response shapes. The frontend fetches from the API and **falls back to
 bundled seed data** if the API is unreachable, so a frontend-only deploy still demos well.
+The site is fully responsive (320px phones → tablet → desktop, hamburger nav below
+1024px).
 
 ## How to Run
 
@@ -60,6 +63,38 @@ npm run start:web    # next start -p 3000
 
 Frontend API URL is configurable: `NEXT_PUBLIC_API_URL` (default `http://localhost:4000`).
 API port: `PORT` (default `4000`). CORS is enabled for any origin (demo).
+
+## Database (PostgreSQL + Prisma)
+
+Models (`apps/api/prisma/schema.prisma`): `User` (author/reviewer/editor roles),
+`Issue`, `Article` (belongs to an issue; optionally linked to the manuscript it was
+published from), `Submission` (manuscript pipeline), `Review` (belongs to a
+submission and a reviewer user).
+
+**Option A — zero setup (demo):** just start the API without `DATABASE_URL`.
+It uses the seeded in-memory store; data resets when the API restarts.
+
+**Option B — local PostgreSQL with Docker:**
+
+```bash
+docker compose up -d                 # Postgres 16 on localhost:5432
+cd apps/api
+cp .env.example .env                 # DATABASE_URL for the compose database
+npm run db:push                      # create tables from schema.prisma
+npm run db:seed                      # load the same demo data (idempotent)
+npm run start:dev                    # API now reads/writes PostgreSQL
+```
+
+**Option C — hosted PostgreSQL (production):** create a free database on
+[Supabase](https://supabase.com) or [Neon](https://neon.tech), put its connection
+string in `DATABASE_URL` (use the pooled URL + `?sslmode=require`), then run
+`npm run db:push && npm run db:seed` once. Deploy the API anywhere Node runs
+(Render/Railway/VPS) with `DATABASE_URL` set; the frontend only needs
+`NEXT_PUBLIC_API_URL` pointing at the API.
+
+Useful scripts (in `apps/api`): `db:generate`, `db:push`, `db:migrate`,
+`db:seed`, `db:studio` (visual table browser).
+
 
 ## Demo Accounts (one-click login)
 
@@ -123,7 +158,7 @@ Opening a dashboard URL directly also logs in that demo role.
 
 ## Next Steps to Production
 
-1. PostgreSQL + Prisma models mirroring `store.service.ts` types; migrations + seed script.
+1. ~~PostgreSQL + Prisma~~ — done (see Database section); add migrations history for production changes.
 2. Real auth: registration, bcrypt password hashing, JWT + role guards on editor/reviewer routes.
 3. File storage for manuscript PDFs (S3/Cloudinary) and PDF galley generation.
 4. Email notifications (submission received, reviewer invited, decision sent).

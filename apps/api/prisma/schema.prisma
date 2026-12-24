@@ -1,0 +1,111 @@
+// Journal Management System — PostgreSQL schema (Prisma)
+// Mirrors the demo data shapes in src/common/seed-data.ts.
+// The API response field names (cat, abs, kw, vol, ...) are produced by the
+// mapping layer in src/common/store.service.ts, so the frontend is unchanged.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  author
+  reviewer
+  editor
+}
+
+model User {
+  id           Int          @id @default(autoincrement())
+  name         String
+  email        String       @unique
+  role         Role         @default(author)
+  affiliation  String       @default("")
+  // Production: store a bcrypt hash here and add real login (demo login has none).
+  passwordHash String?
+  submissions  Submission[] @relation("AuthorSubmissions")
+  reviews      Review[]     @relation("ReviewerReviews")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Issue {
+  id       Int       @id @default(autoincrement())
+  volume   Int
+  number   Int
+  year     Int
+  // Sample article count for archive volumes without seeded article rows.
+  count    Int       @default(0)
+  articles Article[]
+
+  @@unique([volume, number])
+}
+
+model Article {
+  id           Int         @id @default(autoincrement())
+  type         String      @default("Research Article")
+  category     String
+  pages        String
+  doi          String      @unique
+  title        String
+  authors      String
+  affiliation  String      @default("")
+  keywords     String[]    @default([])
+  abstract     String
+  received     String
+  accepted     String
+  published    String
+  views        Int         @default(0)
+  downloads    Int         @default(0)
+  citations    Int         @default(0)
+  issue        Issue       @relation(fields: [issueId], references: [id])
+  issueId      Int
+  // Manuscript this article was published from (null for seeded articles).
+  submission   Submission? @relation(fields: [submissionId], references: [id])
+  submissionId String?     @unique
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([category])
+}
+
+model Submission {
+  id           String   @id // e.g. JST-2026-0141
+  title        String
+  authors      String
+  email        String
+  category     String
+  abstract     String
+  date         String
+  stage        String   @default("Submitted")
+  reviewer     String   @default("")
+  mine         Boolean  @default(false)
+  decision     String?
+  inviteStatus String?
+  author       User?    @relation("AuthorSubmissions", fields: [authorId], references: [id])
+  authorId     Int?
+  reviews      Review[]
+  article      Article?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([stage])
+}
+
+model Review {
+  id             Int        @id @default(autoincrement())
+  submission     Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  submissionId   String
+  reviewer       String
+  reviewerUser   User?      @relation("ReviewerReviews", fields: [reviewerId], references: [id])
+  reviewerId     Int?
+  recommendation String
+  comments       String
+  confidential   String     @default("")
+  ratings        Json       @default("{}")
+  date           String     @default("Today")
+  createdAt      DateTime   @default(now())
+}

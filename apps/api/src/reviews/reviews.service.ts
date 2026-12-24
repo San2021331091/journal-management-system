@@ -5,19 +5,22 @@ import { StoreService } from '../common/store.service';
 export class ReviewsService {
   constructor(private readonly store: StoreService) {}
   /** Assignments for the demo reviewer (Dr. N. Hasan) + open invitations. */
-  assignments() {
-    return this.store.manuscripts.filter(m =>
-      m.reviewer === 'Dr. N. Hasan' || m.inviteStatus === 'invited');
+  async assignments() {
+    const all = await this.store.listManuscripts();
+    return all.filter(m => m.reviewer === 'Dr. N. Hasan' || m.inviteStatus === 'invited');
   }
-  respond(id: string, accept: boolean) {
-    const m = this.store.manuscripts.find(x => x.id === id);
+  async respond(id: string, accept: boolean) {
+    const m = await this.store.getManuscript(id);
     if (!m) throw new NotFoundException('Manuscript not found');
-    m.inviteStatus = accept ? 'accepted' : 'declined';
-    if (accept) { m.reviewer = 'Dr. N. Hasan'; if (m.stage !== 'Under Review') m.stage = 'Under Review'; }
-    return m;
+    const patch: any = { inviteStatus: accept ? 'accepted' : 'declined' };
+    if (accept) {
+      patch.reviewer = 'Dr. N. Hasan';
+      if (m.stage !== 'Under Review') patch.stage = 'Under Review';
+    }
+    return this.store.updateManuscript(id, patch);
   }
-  submitReview(id: string, dto: any) {
-    const m = this.store.manuscripts.find(x => x.id === id);
+  async submitReview(id: string, dto: any) {
+    const m = await this.store.getManuscript(id);
     if (!m) throw new NotFoundException('Manuscript not found');
     if (!dto?.recommendation) throw new BadRequestException('Recommendation is required');
     if (!dto?.comments || dto.comments.trim().length < 20)
@@ -27,8 +30,7 @@ export class ReviewsService {
       comments: dto.comments.trim(), confidential: dto.confidential || '',
       ratings: dto.ratings || {}, date: 'Today',
     };
-    m.reviews.push(review);
-    m.inviteStatus = 'completed';
-    return { manuscript: m, review };
+    const manuscript = await this.store.addReview(id, review);
+    return { manuscript, review };
   }
 }
