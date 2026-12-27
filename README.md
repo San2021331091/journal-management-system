@@ -9,6 +9,22 @@ revision → acceptance → issue publication with DOI.
 > sample data. The UI is labelled DEMO. This is a working system demonstration,
 > not a claim of a past client journal.
 
+## Screenshots
+
+| Home (desktop) | Article (desktop) |
+| --- | --- |
+| ![Home desktop](screenshots/home-desktop.png) | ![Article desktop](screenshots/article-desktop.png) |
+| **Author dashboard** | **Editor dashboard** |
+| ![Author desktop](screenshots/author-desktop.png) | ![Editor desktop](screenshots/editor-desktop.png) |
+| **Home (tablet)** | **Editor (tablet)** |
+| ![Home tablet](screenshots/home-tablet.png) | ![Editor tablet](screenshots/editor-tablet.png) |
+| **Home (mobile)** | **Article (mobile)** |
+| ![Home mobile](screenshots/home-mobile.png) | ![Article mobile](screenshots/article-mobile.png) |
+| **Author (mobile)** | **Editor (mobile)** |
+| ![Author mobile](screenshots/author-mobile.png) | ![Editor mobile](screenshots/editor-mobile.png) |
+| **Mobile menu** | **Login (mobile)** |
+| ![Home mobile menu](screenshots/home-mobile-menu.png) | ![Login mobile](screenshots/login-mobile.png) |
+
 ## Architecture
 
 ```
